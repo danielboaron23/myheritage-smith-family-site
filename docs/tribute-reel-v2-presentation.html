@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>בניית עמוד Tribute Reel · יומן פעולות | MyHeritage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0a14; --panel:#1a1526; --panel2:#150f20; --card:#211a30; --line:#3a2f4d;
+    --ink:#f7f3fb; --muted:#cdbfe0; --faint:#9a8bb5;
+    --blue:#4fb3ff; --violet:#c79bff; --yellow:#ffcf57; --green:#56dba1; --red:#ff8170;
+    --amber:#ff8a5c; --amber2:#f56932;
+    --accent:#ff8a5c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Heebo',system-ui,sans-serif;
+    background:radial-gradient(1000px 700px at 88% -8%, #3a223c 0%, transparent 60%),radial-gradient(900px 600px at 8% 108%, #2a1d34 0%, transparent 55%),var(--bg);
+    color:var(--ink); overflow:hidden; display:grid; place-items:center;}
+  #stage{position:relative; width:1280px; height:720px; transform-origin:center center; flex:0 0 auto;}
+  .slide{position:absolute; inset:0; display:none; flex-direction:column; justify-content:center; padding:52px 70px;}
+  .slide.active{display:flex; animation:in .5s cubic-bezier(.2,.7,.2,1)}
+  @keyframes in{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
+  .kicker{display:inline-flex; align-items:center; gap:9px; align-self:flex-start; font-size:16px; font-weight:700; letter-spacing:.04em; color:var(--accent); background:rgba(255,138,92,.12); border:1px solid rgba(255,138,92,.34); padding:8px 17px; border-radius:999px; margin-bottom:22px;}
+  h1{font-size:56px; font-weight:900; line-height:1.1; letter-spacing:-.015em}
+  h2{font-size:42px; font-weight:800; line-height:1.14; margin-bottom:6px}
+  .lead{font-size:21px; color:var(--muted); font-weight:400; line-height:1.55; max-width:72ch; margin-top:16px}
+  .section-note{color:var(--faint); font-size:18px; margin-bottom:22px; font-weight:500}
+  .grid{display:grid; gap:18px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:linear-gradient(180deg,var(--card),var(--panel2)); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:0 14px 40px rgba(0,0,0,.32);}
+  .card h3{font-size:20px; font-weight:700; margin-bottom:8px; display:flex; align-items:center; gap:10px}
+  .card p{color:var(--muted); font-size:16.5px; line-height:1.5}
+  .card p b{color:var(--ink)}
+  .emoji{font-size:24px; line-height:1}
+  .chip{display:inline-block; font-size:15px; font-weight:700; padding:5px 12px; border-radius:8px}
+  .c-blue{background:rgba(79,179,255,.16); color:var(--blue)}.c-violet{background:rgba(199,155,255,.18); color:var(--violet)}.c-yellow{background:rgba(255,207,87,.16); color:var(--yellow)}.c-green{background:rgba(86,219,161,.16); color:var(--green)}.c-amber{background:rgba(255,138,92,.18); color:var(--amber)}
+  .cover-meta{margin-top:32px; display:flex; gap:13px; flex-wrap:wrap}
+  .pill{border:1px solid var(--line); background:var(--panel); border-radius:12px; padding:13px 19px; font-size:18px; color:var(--muted)}
+  .pill b{color:var(--ink); font-weight:700}
+  .dim .n{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:19px;color:#0c0a14;flex:0 0 auto}
+  .takeaway{margin-top:20px; background:rgba(255,138,92,.10); border:1px solid rgba(255,138,92,.3); border-radius:14px; padding:16px 19px; font-size:19px; line-height:1.45}
+  .takeaway b{color:var(--accent)}
+  .moves{list-style:none; display:flex; flex-direction:column; gap:13px}
+  .moves li{display:flex; gap:14px; align-items:flex-start; font-size:18.5px; line-height:1.45}
+  .moves .mi{flex:0 0 auto; width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font-size:18px}
+  .moves b{color:var(--ink)}
+  .moves .tag{flex:0 0 auto; font-size:13px; font-weight:800; color:var(--amber); background:rgba(255,138,92,.14); border:1px solid rgba(255,138,92,.3); border-radius:7px; padding:3px 8px; margin-top:2px}
+  table.mx{width:100%; border-collapse:separate; border-spacing:9px; margin-top:4px}
+  table.mx th,table.mx td{padding:11px 13px; border-radius:11px; font-size:16px; text-align:right}
+  table.mx thead th{font-size:15px; color:var(--faint); font-weight:700}
+  table.mx tbody th{background:var(--panel); color:var(--ink); font-weight:700; width:150px; font-size:16px}
+  table.mx td{background:var(--card); border:1px solid var(--line); color:var(--muted)}
+  .mhcol{background:rgba(255,138,92,.13)!important; border-color:rgba(255,138,92,.32)!important; color:#ffc8ad!important}
+  .d-figma{background:rgba(79,179,255,.16)!important; color:#aadcff!important; border-color:rgba(79,179,255,.3)!important; font-weight:700}
+  .d-ai{background:rgba(199,155,255,.18)!important; color:#e0ccff!important; border-color:rgba(199,155,255,.34)!important; font-weight:700}
+  .d-ds{background:rgba(86,219,161,.16)!important; color:#9aecc7!important; border-color:rgba(86,219,161,.3)!important; font-weight:700}
+  .d-fix{background:rgba(255,207,87,.16)!important; color:#ffe09a!important; border-color:rgba(255,207,87,.3)!important; font-weight:700}
+  .opp{display:flex; gap:15px; align-items:flex-start; padding:15px 18px; background:linear-gradient(180deg,var(--card),var(--panel2)); border:1px solid var(--line); border-radius:14px}
+  .opp .on{flex:0 0 auto; width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#0c0a14}
+  .opp b{font-size:18px} .opp small{display:block; color:var(--faint); font-size:14.5px; margin-top:3px; font-weight:600}
+  .warn{font-size:18px; color:#ffdd8a; background:rgba(255,207,87,.09); border:1px solid rgba(255,207,87,.26); padding:14px 18px; border-radius:12px; margin:0 0 18px; line-height:1.5}
+  .links{display:flex; flex-direction:column; gap:14px; max-width:840px}
+  .lnk{display:flex; align-items:center; gap:16px; text-decoration:none; color:var(--ink); background:linear-gradient(180deg,var(--card),var(--panel2)); border:1px solid var(--line); border-radius:15px; padding:18px 20px; transition:.2s}
+  .lnk:hover{transform:translateY(-3px); border-color:var(--accent)}
+  .lnk .ic{font-size:28px}.lnk b{font-size:20px; display:block}.lnk span{color:var(--muted); font-size:15px}
+  .lnk .go{margin-inline-start:auto; color:var(--accent); font-weight:800; font-size:24px}
+  .nav{position:fixed; bottom:20px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:16px; z-index:30}
+  .btn{background:var(--card); border:1px solid var(--line); color:var(--ink); width:46px;height:46px; border-radius:50%; font-size:20px; cursor:pointer; display:grid;place-items:center; transition:.2s}
+  .btn:hover{border-color:var(--accent); color:var(--accent)}
+  .dots{display:flex; flex-direction:row-reverse; gap:9px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:var(--line);cursor:pointer;transition:.25s;display:block}
+  .dots i.on{background:var(--accent); transform:scale(1.4)}
+  .count{position:fixed; top:18px; left:26px; color:var(--faint); font-size:15px; font-weight:700; z-index:30; direction:ltr}
+  .brand{position:fixed; top:16px; right:26px; font-weight:800; font-size:15px; letter-spacing:.05em; color:var(--faint); z-index:30}
+  .brand b{color:var(--accent)}
+  .progress{position:fixed; top:0; right:0; height:4px; background:linear-gradient(90deg,var(--amber),var(--violet)); z-index:30; transition:width .4s}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="brand">MYHERITAGE · <b>בניית Tribute Reel</b></div>
+<div class="count"><span id="cur">1</span>/<span id="tot">12</span></div>
+
+<div id="stage">
+
+  <!-- 1 · Cover -->
+  <section class="slide active">
+    <span class="kicker">🎬 יומן בנייה · עמוד Tribute Reel (After) · יוני 2026</span>
+    <h1>איך בנינו את עמוד<br><span style="color:var(--accent)">Tribute Reel</span> — צעד אחר צעד.</h1>
+    <p class="lead">יומן מעוגן-פרומפט: <b>כל פעולה = הפרומפט שנכתב + מה שהוא ייצר.</b> עבדנו על route נפרד (After) כדי להראות לפני/אחרי, התאמנו כל element <b>1:1 ל-Figma</b>, והחיינו את תמונת הגיבור לווידאו אמיתי עם <b>Higgsfield</b>.</p>
+    <div class="cover-meta">
+      <div class="pill">🧱 <b>13 פעולות</b> מתועדות</div>
+      <div class="pill">🎯 <b>Figma 1:1</b> פר-node</div>
+      <div class="pill">🎥 <b>Higgsfield</b> · וידאו חי</div>
+      <div class="pill">🧩 <b>shadcn</b> + ui-ux-pro-max</div>
+    </div>
+  </section>
+
+  <!-- 2 · Setup -->
+  <section class="slide">
+    <span class="kicker">00 · נקודת הפתיחה</span>
+    <h2>שני עמודים: לפני ואחרי</h2>
+    <p class="section-note">כדי לשפר בלי לשבור את העמוד הקיים — שכפלנו אותו ל-route חדש ועבדנו עליו בנפרד.</p>
+    <div class="grid g3">
+      <div class="card"><h3><span class="emoji">🧊</span> /tribute-reel</h3><p><b>Before</b> — העמוד המקורי, מוקפא. נקודת ייחוס להשוואה.</p></div>
+      <div class="card"><h3><span class="emoji">🛠️</span> /tribute-reel-v2</h3><p><b>After</b> — עותק עבודה. כל שינוי נבדק כאן קודם.</p></div>
+      <div class="card"><h3><span class="emoji">🔀</span> מתג Before/After</h3><p>מתג צף שמדלג בין השניים — השוואה ויזואלית מיידית.</p></div>
+    </div>
+    <div class="takeaway">📝 כל פעולה תועדה ב-<b>action.md</b> — כל פרומפט חדש נוסף ליומן: פרומפט → תוצאה.</div>
+  </section>
+
+  <!-- 3 · Method -->
+  <section class="slide">
+    <span class="kicker">01 · השיטה</span>
+    <h2>פרומפט → תוצאה, מתועד</h2>
+    <p class="section-note">לולאה חוזרת: לעגן במקור, לפצח, לבדוק, לשפר — ולתעד הכול.</p>
+    <div class="grid g3">
+      <div class="card"><h3><span class="emoji">🎯</span> עיגון ב-Figma</h3><p>משיכת <b>assets אמיתיים</b> פר-node: טקסטורות, כוכבים, אייקוני chevron — לא ניחושים.</p></div>
+      <div class="card"><h3><span class="emoji">🔁</span> איטרציה</h3><p>"עוד יותר גדול", "more sketchy", "make it perfect" — סבב אחר סבב עד שזה <b>מרגיש נכון</b>.</p></div>
+      <div class="card"><h3><span class="emoji">📝</span> תיעוד חי</h3><p>כל פרומפט נשמר ב-<b>action.md</b> כדי להראות אחר-כך <b>איך</b> בדיוק עשינו כל פעולה.</p></div>
+    </div>
+    <div class="takeaway">🎯 התוצר הוא לא רק העמוד — אלא גם <b>הסיפור איך נבנה</b>, צעד אחר צעד.</div>
+  </section>
+
+  <!-- 4 · Foundation -->
+  <section class="slide">
+    <span class="kicker">02 · יסודות · פעולות 0 + 2</span>
+    <h2>Route נפרד + יומן פעולות</h2>
+    <ul class="moves">
+      <li><span class="mi">🗂️</span><span class="tag">Action 0</span><div><b>פתיחת ה-route</b> — שכפול ל-<code>app/tribute-reel-v2/page.tsx</code> + <code>components/sections/tribute-v2/</code>, והוספת <b>מתג Before/After צף</b>.</div></li>
+      <li><span class="mi">📒</span><span class="tag">Action 2</span><div><b>יומן הפעולות</b> — קובץ <code>action.md</code> שאליו נוסף כל פרומפט חדש שעובד על העמוד, יחד עם התוצאה.</div></li>
+    </ul>
+    <div class="takeaway">🧱 הבסיס: סביבת עבודה בטוחה (After) שאפשר לבדוק בה הכול מול ה-Before — והכול מתועד.</div>
+  </section>
+
+  <!-- 5 · Figma 1:1 -->
+  <section class="slide">
+    <span class="kicker">03 · התאמה 1:1 ל-Figma · פעולות 1 · 3 · 4</span>
+    <h2>גיבור · סטריפ גלריה · FAQ</h2>
+    <ul class="moves">
+      <li><span class="mi">🌌</span><span class="tag">Action 1</span><div><b>רקע הגיבור</b> — הורדת <code>hero-texture.jpg</code> + <code>star-left/right.svg</code> מה-node, ובניית שכבות: טקסטורה 40% + gradient ‎#fffaeb→white עם darken blend, ושני אשכולות כוכבים ליד הווידאו.</div></li>
+      <li><span class="mi">🎞️</span><span class="tag">Action 3</span><div><b>סטריפ הגלריה</b> — band כהה ברוחב 1200px (ממורכז, חתוך), כרטיסי 500px עם peek מהצדדים, כרטיס פעיל ממורכז ו-<b>dot כתום</b> פעיל.</div></li>
+      <li><span class="mi">❓</span><span class="tag">Action 4</span><div><b>FAQ</b> — החלפת ה-markers שהומצאו ב-<b>אייקוני chevron כתומים אמיתיים</b> מה-Figma (‎#F56932 baked-in).</div></li>
+    </ul>
+    <div class="takeaway">🎯 כל element נמשך מ-<b>node ספציפי</b> ב-Figma — טיפוגרפיה, ריווח ואייקונים תואמים למקור.</div>
+  </section>
+
+  <!-- 6 · Higgsfield (highlight) -->
+  <section class="slide">
+    <span class="kicker">04 · החייאת הגיבור · Higgsfield · פעולות 7 + 8</span>
+    <h2>מתמונה דוממת → וידאו קולנועי</h2>
+    <p class="section-note">השיא: להפוך את פורטרט הגיבור לווידאו חי, autoplay muted loop.</p>
+    <div class="grid g2">
+      <div class="card"><h3><span class="chip c-violet">Action 7</span> Living portrait</h3><p><code>nano_banana_2</code> מחק את כיתוב ה-"Video Headline" והרחיב לפורטרט 3:4 → <code>seedance_2_0</code> וידאו 10ש' עם <b>מצמוץ / נשימה / חיוך</b> עדינים → <code>hero-video.mp4</code>.</p></div>
+      <div class="card"><h3><span class="chip c-violet">Action 8</span> "להיכנס לזיכרון"</h3><p><code>outpaint</code> הרחיב ל-16:9 (חדר שנות ה-40) → <code>nano_banana</code> הלביש שמלה תקופתית (פנים ללא שינוי) → <code>seedance_2_0</code> זום-אאוט קולנועי, מסך מלא edge-to-edge.</p></div>
+    </div>
+    <div class="warn">⚠️ שני ניסיונות נחסמו ע"י <b>פילטר התוכן</b> (כתפיים חשופות) — כך הצינור גדל: outpaint → הלבשה → אנימציה.</div>
+    <p class="lead" style="margin-top:0;font-size:18px">🗣️ החלטות דרך שאלות הבהרה: <b>living-portrait · autoplay muted loop · ~10ש' · full-frame</b>.</p>
+  </section>
+
+  <!-- 7 · Gallery redesign -->
+  <section class="slide">
+    <span class="kicker">05 · עיצוב מחדש · גלריה · פעולות 10 + 11</span>
+    <h2>ממקרוסלה ל-expanding panels</h2>
+    <ul class="moves">
+      <li><span class="mi">🧩</span><span class="tag">Action 10</span><div><b>סלקטור פאנלים</b> — במקום חצים+נקודות: הכרטיס הפעיל גדל וממלא את השורה, האחרים מתכווצים ל-slivers עם אייקון; קליק מרחיב ומחליף ב-crossfade את ה-collage של אותו אדם. הקומפוננטה הותאמה לפרויקט (TS, tokens, react-icons).</div></li>
+      <li><span class="mi">✨</span><span class="tag">Action 11</span><div><b>ליטוש</b> (<code>/ui-ux-pro-max</code>) — קנה מידה 1200×480, פאנלים כבויים <b>מנוטרלי-צבע</b> (הפעיל בולט בצבע מלא), label פעיל מוגדל ל-24px, badge אייקון ממורכז.</div></li>
+    </ul>
+    <div class="takeaway">🗣️ הוחלט דרך שאלות: <b>label = שם + "Tribute Reel"</b> · ה-collage של הפעיל מסונכרן מתחת.</div>
+  </section>
+
+  <!-- 8 · FAQ redesign -->
+  <section class="slide">
+    <span class="kicker">06 · עיצוב מחדש · FAQ · פעולות 12 + 13</span>
+    <h2>shadcn accordion, אוורירי</h2>
+    <ul class="moves">
+      <li><span class="mi">🎛️</span><span class="tag">Action 12</span><div><b>shadcn accordion</b> — התקנת <code>@radix-ui/react-accordion</code> + <code>lucide-react</code>, primitive ב-<code>components/ui/accordion.tsx</code>, אנימציות פתיחה/סגירה ב-globals.css; כל 16 השאלות, single-open, chevron כתום מסתובב.</div></li>
+      <li><span class="mi">🌬️</span><span class="tag">Action 13</span><div><b>יותר אוורירי וגדול</b> — כל שאלה בכרטיס נפרד (r6, צל רך, 16px gaps), כותרת 44px, שאלות 18px, padding נדיב, רוחב 896px.</div></li>
+    </ul>
+    <div class="takeaway">🎯 מ-strip-list צמוד ל-<b>כרטיסים נפרדים ונושמים</b> — אותו תוכן, הרבה יותר קריא.</div>
+  </section>
+
+  <!-- 9 · Fixes & polish -->
+  <section class="slide">
+    <span class="kicker">07 · תיקונים וליטוש · פעולות 5 · 6 · 9</span>
+    <h2>פרטים שעושים את ההבדל</h2>
+    <div class="grid g3">
+      <div class="card"><h3><span class="chip c-yellow">Action 5</span></h3><p><b>כפתור Before</b> — המתג היה רק בעמוד After, אז Before נראה "תקוע". הוספנו את המתג גם שם — והדרך חזרה.</p></div>
+      <div class="card"><h3><span class="chip c-yellow">Action 6</span></h3><p><b>band במסך מלא</b> — הסרת ה-cap של 1200px בקרוסלה; הכרטיס הפעיל נשאר ממורכז וה-peek מגיע מקצוות המסך האמיתיים.</p></div>
+      <div class="card"><h3><span class="chip c-yellow">Action 9</span></h3><p><b>רקע שקוף ל-collage</b> — ה-PNG החתוך הביא רקע לבן אטום. נבנה מחדש ב-code (<code>HeroCollage</code>) עם drop-shadows ורקע שקוף.</p></div>
+    </div>
+    <div class="takeaway">🔧 רוב הליטוש הוא <b>החלפת artwork חתוך בבנייה ב-code</b> — שליטה מלאה, בלי רקעים אפויים.</div>
+  </section>
+
+  <!-- 10 · Timeline table -->
+  <section class="slide">
+    <span class="kicker">08 · הכול במבט אחד</span>
+    <h2>13 פעולות · מה · טכניקה</h2>
+    <table class="mx">
+      <thead><tr><th>#</th><th>מה</th><th class="mhcol">קובץ עיקרי</th><th>טכניקה</th></tr></thead>
+      <tbody>
+        <tr><th>0 · 2</th><td>route After + מתג + יומן action.md</td><td class="mhcol">tribute-reel-v2/</td><td class="d-fix">תשתית</td></tr>
+        <tr><th>1 · 3 · 4</th><td>רקע גיבור · סטריפ גלריה · אייקוני FAQ</td><td class="mhcol">tribute-v2/*</td><td class="d-figma">Figma 1:1</td></tr>
+        <tr><th>7 · 8</th><td>החייאת הגיבור לווידאו קולנועי</td><td class="mhcol">hero-video.mp4</td><td class="d-ai">Higgsfield</td></tr>
+        <tr><th>10 · 11</th><td>גלריה → expanding-panels + ליטוש</td><td class="mhcol">interactive-selector</td><td class="d-ds">shadcn + DS</td></tr>
+        <tr><th>12 · 13</th><td>FAQ → accordion אוורירי</td><td class="mhcol">accordion.tsx</td><td class="d-ds">shadcn + DS</td></tr>
+        <tr><th>5 · 6 · 9</th><td>כפתור Before · full-bleed · collage שקוף</td><td class="mhcol">page.tsx · Collages</td><td class="d-fix">תיקון/ליטוש</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 11 · Tools -->
+  <section class="slide">
+    <span class="kicker">09 · כלים וטכניקות</span>
+    <h2>מה הניע את העבודה</h2>
+    <div class="grid g4">
+      <div class="card"><h3><span class="emoji">🎨</span> Figma MCP</h3><p>משיכת assets <b>1:1 פר-node</b> — טקסטורות, כוכבים, אייקונים.</p></div>
+      <div class="card"><h3><span class="emoji">🎥</span> Higgsfield MCP</h3><p><code>nano_banana</code> · <code>seedance_2_0</code> · <code>outpaint</code> — תמונה → וידאו.</p></div>
+      <div class="card"><h3><span class="emoji">🧩</span> shadcn</h3><p><b>accordion</b> + <b>interactive-selector</b>, מותאמים ל-tokens של הפרויקט.</p></div>
+      <div class="card"><h3><span class="emoji">📐</span> /ui-ux-pro-max</h3><p>סבבי <b>ליטוש עיצובי</b> — קנה מידה, צבע, היררכיה.</p></div>
+    </div>
+    <div class="takeaway">🧰 הכול חובר ל-<b>Next.js 16 · React 19 · Tailwind v4</b> על מערכת ה-design tokens של MyHeritage.</div>
+  </section>
+
+  <!-- 12 · Closing -->
+  <section class="slide">
+    <span class="kicker">✅ סיכום</span>
+    <h2>מה למדנו</h2>
+    <div class="warn">💡 <b>העיקרון:</b> route נפרד לעבודה בטוחה · עיגון 1:1 ב-Figma · איטרציה דרך שאלות · והחלפת artwork אפוי בבנייה ב-code — <b>הכול מתועד פרומפט-אחר-פרומפט</b>.</div>
+    <div class="links">
+      <a class="lnk" href="../app/tribute-reel-v2/action.md" target="_blank" rel="noopener"><span class="ic">📄</span><span><b>יומן הפעולות המלא</b><span>action.md — כל פרומפט + תוצאה, 13 פעולות</span></span><span class="go">←</span></a>
+      <a class="lnk" href="#" onclick="return false"><span class="ic">🚀</span><span><b>השלב הבא</b><span>פיצ'ר Animate — אותה שיטה: PRD מלא + עמוד עובד (‎/animate‎)</span></span><span class="go">←</span></a>
+    </div>
+    <p class="lead" style="font-size:17px; margin-top:16px">🎬 נוצר מ-<b>action.md</b> של עמוד Tribute Reel (After) — MyHeritage Smith Family Site.</p>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button class="btn" id="prev" aria-label="הקודם">›</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="next" aria-label="הבא">‹</button>
+</div>
+
+<script>
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const dotsWrap=document.getElementById('dots');
+  const cur=document.getElementById('cur'),tot=document.getElementById('tot'),prog=document.getElementById('prog');
+  let i=0; tot.textContent=slides.length;
+  slides.forEach((_,n)=>{const d=document.createElement('i'); d.onclick=()=>go(n); dotsWrap.appendChild(d);});
+  const dots=[...dotsWrap.children];
+  function fit(){ const m=0.96; const s=Math.min(window.innerWidth/1280, window.innerHeight/720)*m; stage.style.transform='scale('+s+')'; }
+  window.addEventListener('resize',fit); fit();
+  function go(n){ i=Math.max(0,Math.min(slides.length-1,n)); slides.forEach((s,k)=>s.classList.toggle('active',k===i)); dots.forEach((d,k)=>d.classList.toggle('on',k===i)); cur.textContent=i+1; prog.style.width=((i+1)/slides.length*100)+'%'; }
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(i+1)} if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(i-1)} if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1); });
+  const start=Math.max(0,(parseInt(location.hash.replace('#',''),10)||1)-1); go(start);
+</script>
+</body>
+</html>
