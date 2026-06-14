@@ -92,6 +92,19 @@ export function PhotosToLife() {
           height={273}
           className="h-[250px] w-auto max-w-none shrink-0"
         />
+        <Link
+          href="/tribute-reel"
+          className="shrink-0 transition-transform hover:scale-[1.02]"
+          aria-label="Tribute Reel — turn your photos into videos"
+        >
+          <Image
+            src="/assets/images/card-tribute-reel.png"
+            alt="Tribute Reel — turn your photos into videos"
+            width={200}
+            height={268}
+            className="h-[250px] w-auto max-w-none"
+          />
+        </Link>
       </div>
     </Card>
   );
